@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123f43">
+  <title>福豐國中數理資優班｜午晚餐點餐</title>
+<link rel="stylesheet" href="./meal.css">
+</head>
+<body>
+<div id="accountBar"><span id="who" role="status">正在確認登入狀態…</span><button type="button" id="signIn" hidden>以 Google 帳號登入</button><button id="signOut" hidden>登出</button></div><div id="workspace" hidden>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <!-- 頁首只顯示由後端判定的台北日期，避免學生裝置日期不正確。 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <p class="eyebrow">福豐國中・數理資優班</p>
+      <h1>午晚餐點餐系統</h1>
+      <p class="today-line" id="todayLine">正在取得今天日期與菜單…</p>
+    </div>
+  </header>
+
+  <main class="app-shell" id="main" tabindex="-1">
+    <div class="notice" id="pageNotice" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>系統載入中，請稍候。
+    </div>
+
+    <section class="meal-switch-card" aria-labelledby="mealSwitchTitle">
+      <span class="meal-switch-label" id="mealSwitchTitle">選擇餐別（預設晚餐）</span>
+      <div class="meal-switch" role="group" aria-label="餐別">
+        <button class="meal-button" id="mealLunchButton" type="button" data-meal="午餐" data-ready="false" aria-pressed="false">
+          午餐<span class="meal-status" id="mealLunchStatus">載入中</span>
+        </button>
+        <button class="meal-button" id="mealDinnerButton" type="button" data-meal="晚餐" data-ready="false" aria-pressed="true">
+          晚餐<span class="meal-status" id="mealDinnerStatus">載入中</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 手機為單欄；寬度達 720px 後，身分與菜單改為左右雙欄。 -->
+    <div class="order-grid" aria-busy="true" id="orderGrid">
+      <section class="card identity-card" aria-labelledby="identityTitle">
+        <div class="card-heading">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2 id="identityTitle">選擇你的姓名</h2>
+            <p class="helper">先選年級與姓名；老師或畢業生可選「其他」。</p>
+          </div>
+        </div>
+
+        <fieldset id="gradeFieldset" disabled>
+          <legend>年級</legend>
+          <div class="grade-options" id="gradeOptions"></div>
+        </fieldset>
+
+        <div class="field" id="regularIdentityField">
+          <label for="studentSelect">姓名</label>
+          <select id="studentSelect" disabled>
+            <option value="">請先選擇年級</option>
+          </select>
+          <p class="helper" id="orderHistoryHint">選好姓名後，會自動帶入今天最新一次的數量。</p>
+          <button class="secondary inline-action" id="retryOrderButton" type="button" hidden>重新載入訂單</button>
+        </div>
+
+        <div id="otherIdentityField" hidden>
+          <div class="field">
+            <label for="otherName">姓名（自行輸入）</label>
+            <input id="otherName" type="text" maxlength="30" autocomplete="off" placeholder="例如：王老師">
+            <p class="helper">限 1～30 個字元；送出有餐點的訂單後會列入當日公開取餐名單。</p>
+          </div>
+          <button class="secondary inline-action" id="confirmOtherButton" type="button">確認姓名／載入訂單</button>
+          <p class="helper" id="otherOrderHint">確認並載入完成後，才會開放餐點數量與送出。</p>
+          <button class="secondary inline-action" id="retryOtherButton" type="button" hidden>重新載入訂單</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="menuTitle">
+        <div class="card-heading">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2 id="menuTitle">選擇餐點與數量</h2>
+            <p class="helper">每項最多 30 份；整張訂單最多 100 份。</p>
+          </div>
+        </div>
+
+        <div class="store-banner" id="storeBanner" hidden>
+          <span id="storeLabel">今日晚餐店家</span>
+          <strong id="storeName"></strong>
+        </div>
+
+        <div class="normal-order-closed" id="normalOrderClosedBanner" role="status" hidden>
+          本餐次正常訂餐已結束，需額外加訂請洽老師。
+        </div>
+
+        <div class="menu-list" id="menuList">
+          <p class="helper">菜單載入後會顯示在這裡。</p>
+        </div>
+
+        <div class="order-summary" id="orderSummary" aria-live="polite">
+          <div><span class="summary-label">總數量</span><span class="summary-value"><span id="totalQuantity">0</span> 份</span></div>
+          <div style="text-align:right"><span class="summary-label">總金額</span><span class="summary-value" id="totalAmount">NT$ 0</span></div>
+        </div>
+
+        <button class="primary" id="submitButton" type="button" disabled>確認送出訂單</button>
+        <p class="helper" id="submitHelper">不訂餐時，也可以將所有品項設為 0 後送出。</p>
+      </section>
+    </div>
+
+    <section class="card pickup-roster" id="pickupRosterSection" aria-labelledby="pickupRosterTitle" aria-busy="true">
+      <div class="section-head">
+        <div>
+          <h2 id="pickupRosterTitle">晚餐已點餐名單</h2>
+          <p class="helper">取餐前請依品項確認年級與姓名；名單只顯示今天的最新有效訂單。</p>
+        </div>
+        <button class="secondary" id="refreshPickupRosterButton" type="button">重新整理名單</button>
+      </div>
+      <div class="notice" id="pickupRosterNotice" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>正在背景載入取餐名單…
+      </div>
+      <p class="helper pickup-updated" id="pickupRosterUpdatedAt" hidden></p>
+      <div class="pickup-groups" id="pickupRosterGroups"></div>
+    </section>
+  </main>
+
+  <!-- 管理入口固定在角落，但不會遮住主要送出按鈕。 -->
+  <button class="admin-launcher" id="adminLauncher" type="button" aria-haspopup="dialog">管理員登入</button>
+
+  <dialog id="receiptDialog" aria-labelledby="receiptTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="receiptTitle">訂單已送出</h2>
+        <button class="icon-button" type="button" data-close-dialog="receiptDialog" aria-label="關閉">×</button>
+      </div>
+      <p id="receiptIntro"></p>
+      <div class="receipt" id="receiptContent"></div>
+      <p><strong>若需修改，請重新填寫送出即可。</strong></p>
+      <div class="dialog-actions">
+        <button class="primary" type="button" data-close-dialog="receiptDialog">知道了</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="adminDialog" aria-labelledby="adminTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <h2 id="adminTitle">管理員工具</h2>
+          <p class="helper">報表均建立新版本，不會覆蓋舊檔。</p>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="adminDialog" aria-label="關閉">×</button>
+      </div>
+
+      <div class="notice" id="adminNotice" role="status" aria-live="polite" hidden></div>
+
+      <div class="admin-tab-list" role="tablist" aria-label="管理員功能">
+        <button class="admin-tab" id="adminTabToday" type="button" role="tab" aria-selected="true" aria-controls="adminPanelToday" style="--tab-color:#1d4ed8">今日點餐統整</button>
+        <button class="admin-tab" id="adminTabMenu" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelMenu" style="--tab-color:#1d4ed8">菜單管理</button>
+        <button class="admin-tab" id="adminTabRoster" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelRoster" style="--tab-color:#1d4ed8">名冊管理</button>
+        <button class="admin-tab" id="adminTabJobs" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelJobs" style="--tab-color:#1d4ed8">報表進度</button>
+        <button class="admin-tab" id="adminTabNormal" type="button" role="tab" aria-selected="false" aria-controls="adminPanelNormal" tabindex="-1" style="--tab-color:#15803d">正常訂餐與改單</button>
+        <button class="admin-tab" id="adminTabExtra" type="button" role="tab" aria-selected="false" aria-controls="adminPanelExtra" tabindex="-1" style="--tab-color:#7e22ce">額外訂餐</button>
+        <button class="admin-tab" id="adminTabGroup" type="button" role="tab" aria-selected="false" aria-controls="adminPanelGroup" tabindex="-1" style="--tab-color:#0369a1">團體訂餐</button>
+        <button class="admin-tab" id="adminTabPayment" type="button" role="tab" aria-selected="false" aria-controls="adminPanelPayment" tabindex="-1" style="--tab-color:#c2410c">實付金額</button>
+        <button class="admin-tab" id="adminTabSettlement" type="button" role="tab" aria-selected="false" aria-controls="adminPanelSettlement" tabindex="-1" style="--tab-color:#0f766e">區間報表</button>
+        <button class="admin-tab" id="adminTabDaily" type="button" role="tab" aria-selected="false" aria-controls="adminPanelDaily" tabindex="-1" style="--tab-color:#be123c">重產日報</button>
+        <button class="admin-tab" id="adminTabPassword" type="button" role="tab" aria-selected="false" aria-controls="adminPanelPassword" tabindex="-1" style="--tab-color:#475569">帳號管理</button>
+      </div>
+
+      <div class="admin-tabs">
+        <section class="admin-section" id="adminPanelToday" role="tabpanel" tabindex="0" aria-labelledby="adminTabToday">
+          <div class="section-head">
+            <div>
+              <h3 id="todaySummaryTitle">今日點餐統整</h3>
+              <p class="helper">登入後自動載入；按「重新整理」取得同一時間點的完整快照。</p>
+            </div>
+            <button class="secondary" id="refreshSummaryButton" type="button">重新整理</button>
+          </div>
+          <div class="notice" id="summaryNotice" role="status" aria-live="polite">尚未載入今日統整。</div>
+          <div id="todaySummaryContent" hidden>
+            <div class="dashboard-totals" id="dayTotals"></div>
+            <div class="dashboard-meals" id="mealSummaries"></div>
+            <details class="student-details" id="studentDetails">
+              <summary>查看學生點餐明細</summary>
+              <div class="notice" id="studentDetailsNotice" role="status" aria-live="polite">
+                展開後才會載入最新逐人明細。
+              </div>
+              <div class="student-table-wrap" id="studentTableWrap"></div>
+              <div class="student-cards" id="studentCards"></div>
+            </details>
+            <p class="helper" id="summaryTimes"></p>
+            <p class="helper" id="summaryPerformanceDetails" hidden></p>
+          </div>
+        </section>
+
+        <section class="admin-section" id="adminPanelGroup" role="tabpanel" tabindex="0" aria-labelledby="adminTabGroup" hidden>
+          <div class="section-head">
+            <div><h3>團體訂餐</h3><p class="helper">勾選名冊人員，每人新增一份相同的額外訂餐；原訂單保留。送出後可更正整批內容及增減人員，也可至「額外訂餐」逐筆更正或取消。</p></div>
+            <button class="secondary" id="loadGroupOrderButton" type="button">重新載入名冊</button>
+          </div>
+          <div class="notice" id="groupOrderNotice" role="status" aria-live="polite">開啟此功能後載入名冊。</div>
+          <form id="groupOrderForm">
+            <fieldset id="groupOrderFields" disabled>
+              <div class="field"><label for="groupOrderDate">訂餐日期</label><input id="groupOrderDate" type="date" required></div>
+              <div class="field"><label for="groupOrderMeal">餐別</label><select id="groupOrderMeal"><option value="午餐">午餐</option><option value="晚餐" selected>晚餐</option></select></div>
+              <div class="field"><label for="groupOrderStore">店名</label><input id="groupOrderStore" type="text" maxlength="100" required></div>
+              <div class="field"><label for="groupOrderItem">品項</label><input id="groupOrderItem" type="text" maxlength="100" placeholder="例如：雞腿便當" required></div>
+              <div class="field"><label for="groupOrderPrice">每人單價（元，每人一份）</label><input id="groupOrderPrice" type="number" min="0" max="1000000" step="1" required></div>
+              <div class="field"><label for="groupOrderPayer">訂餐／付款老師</label><select id="groupOrderPayer" required><option value="">請先載入教師名單</option></select></div>
+              <p class="helper">可跨年級勾選，包含名冊中的數資教師。同名不同年級分別計算。</p>
+              <div class="field"><label for="groupOtherName">加入名單外人員（其他）</label><input id="groupOtherName" type="text" maxlength="30" placeholder="輸入姓名"></div>
+              <button id="addGroupOtherPerson" type="button" class="secondary">加入並勾選</button>
+              <div id="groupOrderRoster" class="group-roster"></div>
+            </fieldset>
+            <p class="helper" id="groupOrderPreview" role="status" aria-live="polite">已選 0 人。</p>
+            <button id="submitGroupOrderButton" type="submit" disabled>確認團體訂餐</button>
+          </form>
+          <h4>更正已送出的團體訂單</h4>
+          <p class="helper">依上方日期與餐別查詢；每次更正一批，可增減人員。改單不會自動更動實付。</p>
+          <button id="loadGroupBatchesButton" type="button" class="secondary">查詢這個餐次的團體單</button>
+          <div id="groupBatchList" aria-live="polite"></div>
+        </section>
+
+        <section class="admin-section" id="adminPanelNormal" role="tabpanel" tabindex="0" aria-labelledby="adminTabNormal" hidden>
+          <h3 id="normalOrderControlTitle">正常訂餐下訂與臨時改單</h3>
+          <p class="helper">以下操作均套用至所選日期，可選今天或過去日期。每家店可獨立截止並立即更新點餐快照；截止後可由管理員逐人修正該店訂單。批次改店只取消選定來源店目前有份數的訂餐；同餐其他店保留，同店同單額外加訂跟著改店，同店不同單與原不同店紀錄不變。</p>
+          <div class="section-head">
+            <div class="field">
+              <label for="normalOrderDate">正常訂餐日期</label>
+              <input id="normalOrderDate" type="date" required>
+            </div>
+            <button class="secondary" id="loadNormalOrdersButton" type="button">重新載入此日期</button>
+          </div>
+          <p class="helper">歷史修改不會覆蓋已匯出的報表；修改後請重產該日日報或重新匯出區間報表。</p>
+          <div class="notice" id="normalOrderControlNotice" role="status" aria-live="polite">請選擇日期並載入正常訂餐。</div>
+          <div class="normal-order-actions">
+            <div class="normal-order-store-controls">
+              <div class="field">
+                <label for="closeLunchStore">午餐店家</label>
+                <select id="closeLunchStore" disabled><option value="">請先載入店家</option></select>
+              </div>
+              <button class="danger-button" id="closeLunchNormalOrderButton" type="button" disabled>截止選定午餐店家並更新快照</button>
+              <button class="secondary" id="reopenLunchNormalOrderButton" type="button" aria-describedby="reopenLunchNormalOrderHint" disabled>重新開放選定午餐店家</button>
+              <p class="helper" id="reopenLunchNormalOrderHint">僅限今天且尚未批次改店的已截止店家。</p>
+            </div>
+            <div class="normal-order-store-controls">
+              <div class="field">
+                <label for="closeDinnerStore">晚餐店家</label>
+                <select id="closeDinnerStore" disabled><option value="">請先載入店家</option></select>
+              </div>
+              <button class="danger-button" id="closeDinnerNormalOrderButton" type="button" disabled>截止選定晚餐店家並更新快照</button>
+              <button class="secondary" id="reopenDinnerNormalOrderButton" type="button" aria-describedby="reopenDinnerNormalOrderHint" disabled>重新開放選定晚餐店家</button>
+              <p class="helper" id="reopenDinnerNormalOrderHint">僅限今天且尚未批次改店的已截止店家。</p>
+            </div>
+          </div>
+          <p class="helper normal-order-status" id="normalOrderStatusText">午餐：載入中｜晚餐：載入中</p>
+
+          <div class="admin-normal-editor">
+            <h3>逐人修改已下訂的正常訂餐</h3>
+            <p class="helper">只在所選店家已截止且尚未執行該店批次改單時開放；修改或取消會立即重建該店快照並標記待確認，仍需由老師同步通知店家。</p>
+            <div class="field">
+              <label for="adminNormalOrderMeal">餐別</label>
+              <select id="adminNormalOrderMeal">
+                <option value="午餐">午餐</option>
+                <option value="晚餐" selected>晚餐</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="adminNormalOrderStore">店家</label>
+              <select id="adminNormalOrderStore" disabled>
+                <option value="">請先載入店家</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="adminNormalOrderPerson">選擇訂餐人員（年級／姓名）</label>
+              <select id="adminNormalOrderPerson" disabled>
+                <option value="">請先載入所選日期的正常訂餐</option>
+              </select>
+              <p class="helper">選擇後自動帶入此日期、餐別的目前品項及數量；一次顯示一人，切換人員前請先儲存修改。</p>
+            </div>
+            <div class="notice" id="adminNormalOrderNotice" role="status" aria-live="polite">請選擇日期並載入正常訂餐。</div>
+            <div class="admin-normal-list" id="adminNormalOrdersList"></div>
+          </div>
+
+          <div class="batch-replacement">
+            <h3>取消正常訂餐並改為臨時餐點</h3>
+            <p class="helper">原店無法送單時使用：每位目前有正常訂餐的人都改成不同店；同店同單額外加訂也會跟著改店，同店不同單與原不同店紀錄不變。</p>
+            <div class="batch-replacement-grid">
+              <div class="field">
+                <label for="batchReplacementMeal">餐別</label>
+                <select id="batchReplacementMeal">
+                  <option value="午餐">午餐</option>
+                  <option value="晚餐" selected>晚餐</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchReplacementStore">要改單的原店家</label>
+                <select id="batchReplacementStore" disabled>
+                  <option value="">請先載入店家</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchReplacementTargetStore">新店家實際店名</label>
+                <input id="batchReplacementTargetStore" type="text" maxlength="100" autocomplete="off" placeholder="必填">
+              </div>
+              <div class="field">
+                <label for="batchReplacementPayer">訂餐／付款老師</label>
+                <select id="batchReplacementPayer" disabled>
+                  <option value="">請先載入教師名單</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchReplacementPrice">臨時餐點每份價格</label>
+                <input id="batchReplacementPrice" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0～1,000,000">
+              </div>
+            </div>
+            <p class="warning-strip">批次改單的新餐點固定歸類為「不同店」。</p>
+            <button class="danger-button primary" id="batchReplaceNormalOrdersButton" type="button" disabled>取消來源店正常訂餐並改成不同店餐點</button>
+          </div>
+        </section>
+
+        <section class="admin-section" id="adminPanelExtra" role="tabpanel" tabindex="0" aria-labelledby="adminTabExtra" hidden>
+          <div class="section-head">
+            <div>
+              <h3 id="extraOrderTitle">額外訂餐</h3>
+              <p class="helper">每筆代表 1 份，可補登今天或過去日期；與原菜單訂單並存，不會覆蓋原訂單。</p>
+            </div>
+            <button class="secondary" id="loadExtraOrdersButton" type="button">載入有效紀錄</button>
+          </div>
+          <div class="notice" id="extraOrderNotice" role="status" aria-live="polite">請選擇日期與餐別。</div>
+
+          <div class="extra-order-grid">
+            <div class="field">
+              <label for="extraOrderDate">日期</label>
+              <input id="extraOrderDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="extraOrderMeal">餐別</label>
+              <select id="extraOrderMeal">
+                <option value="午餐">午餐</option>
+                <option value="晚餐" selected>晚餐</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="extraOrderKind">店家與訂單關係</label>
+            <select id="extraOrderKind" aria-describedby="extraStoreHint">
+              <option value="同店不同單">同店不同單</option>
+              <option value="同店同單不同項">同店同單不同項</option>
+              <option value="不同店">不同店</option>
+            </select>
+            <p class="helper" id="extraStoreHint" role="status" aria-live="polite">同店不同單會使用該餐 Menu 店名，但獨立列入額外訂餐付款對帳。</p>
+          </div>
+          <div class="extra-order-grid">
+            <div class="field">
+              <label for="extraOrderStore">店家</label>
+              <select id="extraOrderStore" disabled><option value="">請先載入店家</option></select>
+            </div>
+            <div class="field" id="extraOrderOtherStoreField" hidden>
+              <label for="extraOrderOtherStore">不同店實際店名</label>
+              <input id="extraOrderOtherStore" type="text" maxlength="100" autocomplete="off" placeholder="必填">
+            </div>
+          </div>
+
+          <div class="extra-order-grid">
+            <div class="field">
+              <label for="extraOrderGrade">年級</label>
+              <select id="extraOrderGrade">
+                <option value="">請選擇年級</option>
+              </select>
+            </div>
+            <div class="field" id="extraRegularNameField">
+              <label for="extraOrderName">姓名</label>
+              <select id="extraOrderName" disabled>
+                <option value="">請先選擇年級</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="extraOtherNameField" hidden>
+            <label for="extraOrderOtherName">姓名（自行輸入）</label>
+            <input id="extraOrderOtherName" type="text" maxlength="30" autocomplete="off" placeholder="例如：王老師">
+          </div>
+          <div class="extra-order-grid">
+            <div class="field">
+              <label for="extraOrderPayer">訂餐／付款老師</label>
+              <select id="extraOrderPayer" aria-describedby="extraStoreHint" disabled>
+                <option value="">請先載入教師名單</option>
+              </select>
+              <p class="helper">同店同單不同項沿用所選店家 Menu 的付款老師；其他類型可從目前 Teachers 名單選擇。</p>
+            </div>
+            <div class="field">
+              <label for="extraOrderPrice">這一份的價格（新台幣整數）</label>
+              <input id="extraOrderPrice" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0～1,000,000">
+            </div>
+          </div>
+          <div class="check-row">
+            <input id="extraSponsored" type="checkbox">
+            <label for="extraSponsored">請客（保留額外訂餐費用，但不列入學生應繳）</label>
+          </div>
+          <button class="primary" id="createExtraOrderButton" type="button" disabled>新增 1 份額外訂餐</button>
+
+          <div class="extra-list" id="extraOrdersList" aria-label="目前有效的額外訂餐"></div>
+        </section>
+
+        <section class="admin-section" id="adminPanelPayment" role="tabpanel" tabindex="0" aria-labelledby="adminTabPayment" hidden>
+          <h3 id="paymentTitle">實付金額紀錄</h3>
+          <p class="helper">每筆實付各自保存；可修改全部欄位或取消，所有操作都追加版本並保留歷程，不改變學生應繳額。</p>
+          <div class="notice" id="paymentNotice" role="status" aria-live="polite">請選擇日期與餐別並載入紀錄。</div>
+          <div class="payment-grid">
+            <div class="field">
+              <label for="paymentDate">日期</label>
+              <input id="paymentDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="paymentMeal">餐別</label>
+              <select id="paymentMeal">
+                <option value="午餐">午餐</option>
+                <option value="晚餐" selected>晚餐</option>
+              </select>
+            </div>
+            <button class="secondary inline-action" id="loadPaymentButton" type="button">載入紀錄</button>
+          </div>
+          <div class="result-box payment-readout" id="paymentReadout">請先選擇日期與餐別，再載入紀錄。</div>
+          <div class="payment-entry-grid">
+            <div class="field">
+              <label for="paymentCategory">付款類別</label>
+              <select id="paymentCategory" disabled>
+                <option value="">請先載入付款類別</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="paymentStore">付款店家</label>
+              <select id="paymentStore" disabled><option value="">請先載入店家</option></select>
+            </div>
+            <div class="field">
+              <label for="paymentPayer">實付老師</label>
+              <select id="paymentPayer" disabled>
+                <option value="">請先載入教師名單</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="paymentAmount">實付金額（新台幣整數）</label>
+              <input id="paymentAmount" type="number" min="0" max="10000000" step="1" inputmode="numeric" disabled>
+            </div>
+          </div>
+          <div class="field">
+            <label for="paymentNote">備註（選填，最多 200 字）</label>
+            <textarea id="paymentNote" maxlength="200" disabled></textarea>
+          </div>
+          <button class="secondary inline-action" id="createPaymentButton" type="button" disabled>＋ 新增一筆實付紀錄</button>
+          <p class="helper">系統只依「付款類別＋老師」彙總核對，不宣稱某筆實付對應某筆額外訂餐。</p>
+          <div class="payment-list" id="paymentRecordsList" aria-label="目前有效的實付紀錄"></div>
+        </section>
+
+        <section class="admin-section" id="adminPanelSettlement" role="tabpanel" tabindex="0" aria-labelledby="adminTabSettlement" hidden>
+          <h3 id="settlementTitle">自訂區間結算報表</h3>
+          <p class="helper">起訖日皆包含，最長 366 天；同時產生 Google Sheets 與 PDF。</p>
+          <div class="date-pair">
+            <div class="field">
+              <label for="startDate">開始日期</label>
+              <input id="startDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="endDate">結束日期</label>
+              <input id="endDate" type="date" required>
+            </div>
+          </div>
+          <button class="secondary inline-action" id="exportButton" type="button">匯出結算報表</button>
+          <div class="result-box" id="exportResult" hidden></div>
+        </section>
+
+        <section class="admin-section" id="adminPanelDaily" role="tabpanel" tabindex="0" aria-labelledby="adminTabDaily" hidden>
+          <h3 id="dailyTitle">重產指定日期日報</h3>
+          <p class="helper">將建立帶有產生時間的新版本，舊報表仍會保留。</p>
+          <div class="field">
+            <label for="dailyDate">報表日期</label>
+            <input id="dailyDate" type="date" required>
+          </div>
+          <button class="secondary inline-action" id="dailyButton" type="button">重產日報</button>
+          <div class="result-box" id="dailyResult" hidden></div>
+        </section>
+
+        <section class="admin-section" id="adminPanelPassword" role="tabpanel" tabindex="0" aria-labelledby="adminTabPassword" hidden>
+<h3>帳號管理</h3><p>由校方 Google 帳號登入。請至 Google 帳戶安全性管理密碼。共用裝置使用完畢後請一併登出 Google。</p><button class="secondary" id="staffLogout">登出點餐系統</button>
+        </section>
+<section class="admin-section manage" id="adminPanelMenu" role="tabpanel" aria-labelledby="adminTabMenu" tabindex="0" hidden></section>
+<section class="admin-section manage" id="adminPanelRoster" role="tabpanel" aria-labelledby="adminTabRoster" tabindex="0" hidden></section>
+<section class="admin-section manage" id="adminPanelJobs" role="tabpanel" aria-labelledby="adminTabJobs" tabindex="0" hidden></section>      </div>
+    </div>
+  </dialog>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+  <noscript>本系統需要 JavaScript 才能使用，請啟用後重新整理。</noscript>
+
+</div><script type="module" src="./meal.js"></script>
+</body>
+</html>
