@@ -8,7 +8,22 @@
 <link rel="stylesheet" href="./meal.css">
 </head>
 <body>
-<div id="accountBar"><span id="who" role="status">正在確認登入狀態…</span><button type="button" id="signIn" hidden>以 Google 帳號登入</button><button id="signOut" hidden>登出</button></div><div id="workspace" hidden>
+<div id="accountBar"><span id="who" role="status">正在載入點餐系統…</span><button type="button" id="signIn" hidden>教師 Google 登入</button><button type="button" id="passwordSignIn" aria-haspopup="dialog" hidden>管理員密碼登入</button><button type="button" id="signOut" hidden>登出</button></div>
+<dialog id="passwordDialog" aria-labelledby="passwordTitle">
+  <div class="dialog-heading">
+    <h2 id="passwordTitle">管理員密碼登入</h2>
+    <button type="button" data-close-dialog="passwordDialog" aria-label="關閉">×</button>
+  </div>
+  <form id="passwordForm">
+    <div class="field">
+      <label for="adminPassword">管理員密碼</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" maxlength="256" required autofocus>
+    </div>
+    <p id="passwordStatus" role="status"></p>
+    <button id="passwordSubmit" type="submit">登入後台</button>
+  </form>
+</dialog>
+<div id="workspace" hidden>
   <a class="skip-link" href="#main">跳到主要內容</a>
 
   <!-- 頁首只顯示由後端判定的台北日期，避免學生裝置日期不正確。 -->
@@ -65,8 +80,8 @@
         <div id="otherIdentityField" hidden>
           <div class="field">
             <label for="otherName">姓名（自行輸入）</label>
-            <input id="otherName" type="text" maxlength="30" autocomplete="off" placeholder="例如：王老師">
-            <p class="helper">限 1～30 個字元；送出有餐點的訂單後會列入當日公開取餐名單。</p>
+            <input id="otherName" type="text" maxlength="30" autocomplete="off">
+            <p class="helper" id="typedNameHint">請輸入名冊上的完整姓名。</p>
           </div>
           <button class="secondary inline-action" id="confirmOtherButton" type="button">確認姓名／載入訂單</button>
           <p class="helper" id="otherOrderHint">確認並載入完成後，才會開放餐點數量與送出。</p>
@@ -481,7 +496,7 @@
         </section>
 
         <section class="admin-section" id="adminPanelPassword" role="tabpanel" tabindex="0" aria-labelledby="adminTabPassword" hidden>
-<h3>帳號管理</h3><p>由校方 Google 帳號登入。請至 Google 帳戶安全性管理密碼。共用裝置使用完畢後請一併登出 Google。</p><button class="secondary" id="staffLogout">登出點餐系統</button>
+<h3>帳號管理</h3><p>共用裝置使用完畢後，請登出點餐系統。</p><button class="secondary" id="staffLogout">登出點餐系統</button>
         </section>
 <section class="admin-section manage" id="adminPanelMenu" role="tabpanel" aria-labelledby="adminTabMenu" tabindex="0" hidden></section>
 <section class="admin-section manage" id="adminPanelRoster" role="tabpanel" aria-labelledby="adminTabRoster" tabindex="0" hidden></section>
