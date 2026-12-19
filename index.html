@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123f43">
   <title>福豐國中數理資優班｜午晚餐點餐</title>
-<link rel="stylesheet" href="./meal.css?v=baa3ddabbfd2">
+<link rel="stylesheet" href="./meal.css?v=dc269d9d01d2">
 </head>
 <body>
 <div id="accountBar"><span id="who" role="status">正在載入點餐系統…</span><button type="button" id="signIn" hidden>教師 Google 登入</button><button type="button" id="passwordSignIn" aria-haspopup="dialog" hidden>管理員密碼登入</button><button type="button" id="signOut" hidden>登出</button></div>
@@ -218,7 +218,7 @@
               <div class="field"><label for="groupOrderMeal">餐別</label><select id="groupOrderMeal"><option value="午餐">午餐</option><option value="晚餐" selected>晚餐</option></select></div>
               <div class="field"><label for="groupOrderStore">店名</label><input id="groupOrderStore" type="text" maxlength="100" required></div>
               <div class="field"><label for="groupOrderItem">品項</label><input id="groupOrderItem" type="text" maxlength="100" placeholder="例如：雞腿便當" required></div>
-              <div class="field"><label for="groupOrderPrice">每人單價（元，每人一份）</label><input id="groupOrderPrice" type="number" min="0" max="1000000" step="1" required></div>
+              <div class="field"><label for="groupOrderPrice">每份單價（元）</label><input id="groupOrderPrice" type="number" min="0" max="1000000" step="1" required></div>
               <div class="field"><label for="groupOrderPayer">訂餐／付款老師</label><select id="groupOrderPayer" required><option value="">請先載入教師名單</option></select></div>
               <p class="helper">可跨年級勾選，包含名冊中的數資教師。同名不同年級分別計算。</p>
               <div class="field"><label for="groupOtherName">加入名單外人員（其他）</label><input id="groupOtherName" type="text" maxlength="30" placeholder="輸入姓名"></div>
@@ -417,6 +417,22 @@
         </section>
 
         <section class="admin-section" id="adminPanelPayment" role="tabpanel" tabindex="0" aria-labelledby="adminTabPayment" hidden>
+          <section class="accounting-details payment-reminders" aria-labelledby="paymentReminderTitle">
+            <h3 id="paymentReminderTitle">未輸入實付金額提醒</h3>
+            <div class="payment-grid">
+              <div class="field">
+                <label for="paymentReminderStart">提醒起日</label>
+                <input id="paymentReminderStart" type="date" required>
+              </div>
+              <div class="field">
+                <label for="paymentReminderEnd">提醒迄日</label>
+                <input id="paymentReminderEnd" type="date" required>
+              </div>
+              <button class="secondary" id="loadPaymentReminders" type="button">查詢未輸入實付</button>
+            </div>
+            <p id="paymentReminderStatus" class="helper" role="status"></p>
+            <div id="paymentReminderList" class="reconciliation-wrap"></div>
+          </section>
           <h3 id="paymentTitle">實付金額紀錄</h3>
           <p class="helper">每筆實付各自保存；可修改全部欄位或取消，所有操作都追加版本並保留歷程，不改變學生應繳額。</p>
           <div class="notice" id="paymentNotice" role="status" aria-live="polite">請選擇日期與餐別並載入紀錄。</div>
@@ -462,7 +478,7 @@
             <textarea id="paymentNote" maxlength="200" disabled></textarea>
           </div>
           <button class="secondary inline-action" id="createPaymentButton" type="button" disabled>＋ 新增一筆實付紀錄</button>
-          <p class="helper">系統只依「付款類別＋老師」彙總核對，不宣稱某筆實付對應某筆額外訂餐。</p>
+          <p class="helper">請選擇要登錄的訂單範圍。同一家店的臨時改單、團體批次和單筆額外訂餐可分開登錄。</p>
           <div class="payment-list" id="paymentRecordsList" aria-label="目前有效的實付紀錄"></div>
         </section>
 
@@ -528,6 +544,6 @@
   <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
   <noscript>本系統需要 JavaScript 才能使用，請啟用後重新整理。</noscript>
 
-</div><script type="module" src="./meal.js?v=fc7c7fd8c335"></script>
+</div><script type="module" src="./meal.js?v=3a605a2e62db"></script>
 </body>
 </html>
