@@ -169,13 +169,12 @@
 
       <div class="admin-tab-list" role="tablist" aria-label="管理員功能">
         <button class="admin-tab" id="adminTabToday" type="button" role="tab" aria-selected="true" aria-controls="adminPanelToday" style="--tab-color:#1d4ed8">今日點餐統整</button>
-        <button class="admin-tab" id="adminTabMenu" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelMenu" style="--tab-color:#1d4ed8">菜單管理</button>
-        <button class="admin-tab" id="adminTabRoster" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelRoster" style="--tab-color:#1d4ed8">名冊管理</button>
-        <button class="admin-tab" id="adminTabJobs" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelJobs" style="--tab-color:#1d4ed8">報表進度</button>
-        <button class="admin-tab" id="adminTabNormal" type="button" role="tab" aria-selected="false" aria-controls="adminPanelNormal" tabindex="-1" style="--tab-color:#15803d">正常訂餐與改單</button>
+        <button class="admin-tab" id="adminTabNormal" type="button" role="tab" aria-selected="false" aria-controls="adminPanelNormal" tabindex="-1" style="--tab-color:#15803d">正常訂單與改單</button>
         <button class="admin-tab" id="adminTabExtra" type="button" role="tab" aria-selected="false" aria-controls="adminPanelExtra" tabindex="-1" style="--tab-color:#7e22ce">額外訂餐</button>
         <button class="admin-tab" id="adminTabGroup" type="button" role="tab" aria-selected="false" aria-controls="adminPanelGroup" tabindex="-1" style="--tab-color:#0369a1">團體訂餐</button>
         <button class="admin-tab" id="adminTabPayment" type="button" role="tab" aria-selected="false" aria-controls="adminPanelPayment" tabindex="-1" style="--tab-color:#c2410c">實付金額</button>
+        <button class="admin-tab" id="adminTabMenu" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelMenu" style="--tab-color:#1d4ed8">菜單管理</button>
+        <button class="admin-tab" id="adminTabRoster" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="adminPanelRoster" style="--tab-color:#1d4ed8">名冊管理</button>
         <button class="admin-tab" id="adminTabSettlement" type="button" role="tab" aria-selected="false" aria-controls="adminPanelSettlement" tabindex="-1" style="--tab-color:#0f766e">區間報表</button>
         <button class="admin-tab" id="adminTabDaily" type="button" role="tab" aria-selected="false" aria-controls="adminPanelDaily" tabindex="-1" style="--tab-color:#be123c">重產日報</button>
         <button class="admin-tab" id="adminTabPassword" type="button" role="tab" aria-selected="false" aria-controls="adminPanelPassword" tabindex="-1" style="--tab-color:#475569">帳號管理</button>
@@ -496,11 +495,33 @@
         </section>
 
         <section class="admin-section" id="adminPanelPassword" role="tabpanel" tabindex="0" aria-labelledby="adminTabPassword" hidden>
-<h3>帳號管理</h3><p>共用裝置使用完畢後，請登出點餐系統。</p><button class="secondary" id="staffLogout">登出點餐系統</button>
+          <h3>帳號管理</h3>
+          <form id="changePasswordForm">
+            <h4 id="changePasswordTitle">更改管理員密碼</h4>
+            <p class="helper">新密碼須為 16～256 個字元。儲存後，所有密碼登入工作階段會登出。</p>
+            <div id="changePasswordFields" hidden>
+            <div class="field">
+              <label for="currentAdminPassword">目前的管理員密碼</label>
+              <input id="currentAdminPassword" type="password" autocomplete="current-password" maxlength="256" required>
+            </div>
+            <div class="field">
+              <label for="newAdminPassword">新的管理員密碼</label>
+              <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="16" maxlength="256" required>
+            </div>
+            <div class="field">
+              <label for="confirmAdminPassword">再輸入一次新密碼</label>
+              <input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="16" maxlength="256" required>
+            </div>
+              <button class="primary" id="changePasswordSubmit" type="submit">儲存新密碼</button>
+            </div>
+            <p id="changePasswordStatus" role="status"></p>
+          </form>
+          <button class="secondary" id="staffLogout" type="button">登出點餐系統</button>
         </section>
 <section class="admin-section manage" id="adminPanelMenu" role="tabpanel" aria-labelledby="adminTabMenu" tabindex="0" hidden></section>
 <section class="admin-section manage" id="adminPanelRoster" role="tabpanel" aria-labelledby="adminTabRoster" tabindex="0" hidden></section>
-<section class="admin-section manage" id="adminPanelJobs" role="tabpanel" aria-labelledby="adminTabJobs" tabindex="0" hidden></section>      </div>
+        <section class="admin-section manage" id="adminPanelJobs" aria-label="報表進度" hidden></section>
+      </div>
     </div>
   </dialog>
 
